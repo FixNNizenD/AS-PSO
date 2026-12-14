@@ -1,0 +1,14 @@
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      # Local dev only: BCrypt hash for password "password" (user: teacher). Override via TEACHER_DEV_PASSWORD_HASH.
+      TEACHER_DEV_PASSWORD_HASH: ${TEACHER_DEV_PASSWORD_HASH:-$$2a$$10$$ZEx5UyADsxYI2gnJlA9BNuDNf3AXEDQ0lAuaK3oMyChOYVr3Z/UYG}
+    ports:
+      - "8080:8080"
+  frontend:
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080
+      VITE_WS_BASE_URL: ws://localhost:8080
+    ports:
+      - "5173:80"

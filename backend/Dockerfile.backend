@@ -1,0 +1,22 @@
+# Build stage
+FROM maven:3.9-eclipse-temurin-17 AS builder
+
+WORKDIR /build
+
+COPY .m2/settings.xml /root/.m2/settings.xml
+COPY pom.xml .
+RUN mvn -s /root/.m2/settings.xml dependency:go-offline -q
+
+COPY src ./src
+RUN mvn -s /root/.m2/settings.xml package -DskipTests -q
+
+# Runtime stage
+FROM eclipse-temurin:17-jre-jammy
+
+WORKDIR /app
+
+COPY --from=builder /build/target/*.jar app.jar
+
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

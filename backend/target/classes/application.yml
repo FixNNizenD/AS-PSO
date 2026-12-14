@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: aspso-mvp
+  datasource:
+    url: jdbc:postgresql://localhost:5432/aspso
+    username: aspso
+    password: aspso_password
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: 8080
+
+jwt:
+  secret: ${JWT_SECRET:change-me-in-production-min-32-chars-long-abcdefgh}
+  expiration-ms: 86400000
+
+teacher:
+  dev-login: ${TEACHER_DEV_LOGIN:teacher}
+  dev-password-hash: ${TEACHER_DEV_PASSWORD_HASH:}
+
+logging:
+  level:
+    com.aspso.mvp: INFO
+    org.springframework.security: INFO

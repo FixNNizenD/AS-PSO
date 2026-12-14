@@ -1,0 +1,4 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Mon Dec 14 07:16:21 UTC 2026
+byte-buddy-1.14.13.jar>huaweicloud-maven=
+byte-buddy-1.14.13.pom>huaweicloud-maven=

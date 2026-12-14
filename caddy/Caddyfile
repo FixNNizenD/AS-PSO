@@ -1,0 +1,22 @@
+{
+    http_port 80
+    https_port 443
+}
+
+# Production reverse proxy for АС ПСО MVP
+# HTTPS/TLS is handled automatically by Caddy with Let's Encrypt
+
+# Backend API
+handle /api/* {
+    reverse_proxy backend:8080
+}
+
+# WebSocket
+handle /ws/* {
+    reverse_proxy backend:8080
+}
+
+# Frontend SPA
+handle {
+    reverse_proxy frontend:80
+}

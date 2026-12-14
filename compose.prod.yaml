@@ -1,0 +1,66 @@
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-aspso}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-aspso}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-aspso_password}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-min-32-chars-long-abcdefgh}
+      TEACHER_DEV_LOGIN: ${TEACHER_DEV_LOGIN:-teacher}
+      TEACHER_DEV_PASSWORD_HASH: ${TEACHER_DEV_PASSWORD_HASH:-}
+      SERVER_PORT: 8080
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  postgres:
+    environment:
+      image: postgres:16-alpine
+      POSTGRES_DB: ${POSTGRES_DB:-aspso}
+      POSTGRES_USER: ${POSTGRES_USER:-aspso}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aspso_password}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backup:/backup
+    restart: unless-stopped
+
+  redis:
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+  frontend:
+    environment:
+      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080}
+      VITE_WS_BASE_URL: ${VITE_WS_BASE_URL:-ws://localhost:8080}
+    ports:
+      - "80:80"
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: aspso-caddy
+    ports:
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+    restart: unless-stopped
+    networks:
+      - aspso-network
+
+volumes:
+  postgres_data:
+  redis_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  aspso-network:
+    driver: bridge

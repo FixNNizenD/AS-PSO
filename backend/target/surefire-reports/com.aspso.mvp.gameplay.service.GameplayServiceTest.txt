@@ -1,0 +1,4 @@
+-------------------------------------------------------------------------------
+Test set: com.aspso.mvp.gameplay.service.GameplayServiceTest
+-------------------------------------------------------------------------------
+Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.841 s -- in com.aspso.mvp.gameplay.service.GameplayServiceTest

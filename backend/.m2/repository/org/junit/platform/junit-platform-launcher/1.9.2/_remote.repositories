@@ -1,0 +1,4 @@
+#NOTE: This is a Maven Resolver internal implementation file, its format can be changed without prior notice.
+#Mon Dec 14 07:20:16 UTC 2026
+junit-platform-launcher-1.9.2.jar>huaweicloud-maven=
+junit-platform-launcher-1.9.2.pom>huaweicloud-maven=
