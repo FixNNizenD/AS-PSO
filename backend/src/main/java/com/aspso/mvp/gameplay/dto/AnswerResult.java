@@ -7,5 +7,6 @@ public record AnswerResult(
         String penalty,
         Long newCurrentNodeId,
         String message,
-        Boolean finished
+        Boolean finished,
+        Boolean routeChoiceNeeded
 ) {}

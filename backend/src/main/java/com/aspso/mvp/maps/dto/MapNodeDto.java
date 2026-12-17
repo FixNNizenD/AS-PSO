@@ -4,6 +4,8 @@ import java.util.Map;
 
 public record MapNodeDto(
         Long id,
+        Integer number,
+        String title,
         String nodeType,
         String taskType,
         Map<String, Object> taskConfig,

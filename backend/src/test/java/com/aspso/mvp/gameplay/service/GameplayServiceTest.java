@@ -162,6 +162,109 @@ class GameplayServiceTest {
     }
 
     @Test
+    void shouldAcceptNumberAnswerStoredAsNumber() {
+        SessionParticipant participant = participant(PARTICIPANT_ID, SESSION_ID, "Alice", GUEST_TOKEN);
+        GameplayState state = new GameplayState(PARTICIPANT_ID, SESSION_ID, START_NODE_ID);
+        state.setId(100L);
+        state.setFinished(false);
+        MapNode currentNode = nodeWithTask(START_NODE_ID, "TASK", "NUMBER",
+                Map.of("question", "2+2?", "correctAnswer", 4), 10, 1);
+        MapNode nextNode = nodeWithTask(2L, "FINISH", null, Map.of(), 0, 1);
+        mockSuccessfulSubmit(participant, state, currentNode, nextNode);
+
+        AnswerResult result = gameplayService.submitAnswer(GUEST_TOKEN, new AnswerSubmitRequest(
+                UUID.randomUUID(), START_NODE_ID,
+                Map.of("selectedOption", "4.0", "timeSpentSec", 1)));
+
+        assertTrue(result.correct());
+        assertEquals(2L, result.newCurrentNodeId());
+    }
+
+    @Test
+    void shouldAcceptTextAnswer() {
+        SessionParticipant participant = participant(PARTICIPANT_ID, SESSION_ID, "Alice", GUEST_TOKEN);
+        GameplayState state = new GameplayState(PARTICIPANT_ID, SESSION_ID, START_NODE_ID);
+        state.setId(100L);
+        state.setFinished(false);
+        MapNode currentNode = nodeWithTask(START_NODE_ID, "TASK", "TEXT",
+                Map.of("question", "Capital?", "correctAnswer", "Paris"), 10, 1);
+        MapNode nextNode = nodeWithTask(2L, "FINISH", null, Map.of(), 0, 1);
+        mockSuccessfulSubmit(participant, state, currentNode, nextNode);
+
+        AnswerResult result = gameplayService.submitAnswer(GUEST_TOKEN, new AnswerSubmitRequest(
+                UUID.randomUUID(), START_NODE_ID,
+                Map.of("selectedOption", "Paris", "timeSpentSec", 1)));
+
+        assertTrue(result.correct());
+    }
+
+    @Test
+    void shouldAcceptAnyMarkedCorrectOptionInSingleChoice() {
+        SessionParticipant participant = participant(PARTICIPANT_ID, SESSION_ID, "Alice", GUEST_TOKEN);
+        GameplayState state = new GameplayState(PARTICIPANT_ID, SESSION_ID, START_NODE_ID);
+        state.setId(100L);
+        state.setFinished(false);
+        MapNode currentNode = nodeWithTask(START_NODE_ID, "TASK", "SINGLE_CHOICE",
+                Map.of("question", "Pick one", "options", List.of("A", "B", "C"),
+                        "correctAnswers", List.of("A", "B"), "correctAnswer", "A"), 10, 1);
+        MapNode nextNode = nodeWithTask(2L, "FINISH", null, Map.of(), 0, 1);
+        mockSuccessfulSubmit(participant, state, currentNode, nextNode);
+
+        AnswerResult result = gameplayService.submitAnswer(GUEST_TOKEN, new AnswerSubmitRequest(
+                UUID.randomUUID(), START_NODE_ID,
+                Map.of("selectedOption", "B", "timeSpentSec", 1)));
+
+        assertTrue(result.correct());
+    }
+
+    @Test
+    void shouldAcceptMultiChoiceOnlyWhenAllCorrectSelected() {
+        SessionParticipant participant = participant(PARTICIPANT_ID, SESSION_ID, "Alice", GUEST_TOKEN);
+        GameplayState state = new GameplayState(PARTICIPANT_ID, SESSION_ID, START_NODE_ID);
+        state.setId(100L);
+        state.setFinished(false);
+        MapNode currentNode = nodeWithTask(START_NODE_ID, "TASK", "MULTI_CHOICE",
+                Map.of("question", "Pick all", "options", List.of("A", "B", "C"),
+                        "correctAnswers", List.of("A", "C"), "correctAnswer", "A"), 10, 1);
+        MapNode nextNode = nodeWithTask(2L, "FINISH", null, Map.of(), 0, 1);
+        mockSuccessfulSubmit(participant, state, currentNode, nextNode);
+
+        AnswerResult result = gameplayService.submitAnswer(GUEST_TOKEN, new AnswerSubmitRequest(
+                UUID.randomUUID(), START_NODE_ID,
+                Map.of("selectedOptions", List.of("C", "A"), "timeSpentSec", 1)));
+
+        assertTrue(result.correct());
+        assertEquals(2L, result.newCurrentNodeId());
+    }
+
+    @Test
+    void shouldRejectPartialMultiChoice() {
+        SessionParticipant participant = participant(PARTICIPANT_ID, SESSION_ID, "Alice", GUEST_TOKEN);
+        GameplayState state = new GameplayState(PARTICIPANT_ID, SESSION_ID, START_NODE_ID);
+        state.setId(100L);
+        state.setFinished(false);
+        MapNode currentNode = nodeWithTask(START_NODE_ID, "TASK", "MULTI_CHOICE",
+                Map.of("question", "Pick all", "options", List.of("A", "B", "C"),
+                        "correctAnswers", List.of("A", "C"), "correctAnswer", "A"), 10, 1);
+
+        when(attemptRepository.existsByRequestId(any())).thenReturn(false);
+        when(participantRepository.findByGuestToken(GUEST_TOKEN)).thenReturn(Optional.of(participant));
+        when(stateRepository.findByParticipantId(PARTICIPANT_ID)).thenReturn(Optional.of(state));
+        when(nodeRepository.findById(START_NODE_ID)).thenReturn(Optional.of(currentNode));
+        when(attemptRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(stateRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(participantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        doNothing().when(valueOperations).set(anyString(), anyString(), anyLong(), any(TimeUnit.class));
+
+        AnswerResult result = gameplayService.submitAnswer(GUEST_TOKEN, new AnswerSubmitRequest(
+                UUID.randomUUID(), START_NODE_ID,
+                Map.of("selectedOptions", List.of("A"), "timeSpentSec", 1)));
+
+        assertFalse(result.correct());
+        assertEquals(1, state.getErrorCount());
+    }
+
+    @Test
     void shouldReturnCachedResultForDuplicateRequestId() {
         // Given
         UUID requestId = UUID.randomUUID();
@@ -310,6 +413,10 @@ class GameplayServiceTest {
 
         when(participantRepository.findByGuestToken(GUEST_TOKEN)).thenReturn(Optional.of(participant));
         when(stateRepository.findByParticipantId(PARTICIPANT_ID)).thenReturn(Optional.of(state));
+        when(sessionRepository.findById(SESSION_ID)).thenReturn(
+                java.util.Optional.of(session(SESSION_ID, MAP_ID, "teacher-1")));
+        when(nodeRepository.findByMapMapId(MAP_ID)).thenReturn(List.of());
+        when(edgeRepository.findByMapMapId(MAP_ID)).thenReturn(List.of());
 
         // When
         var result = gameplayService.getState(GUEST_TOKEN);
@@ -344,6 +451,37 @@ class GameplayServiceTest {
         n.setPenaltyConfig(penaltyConfig);
         n.setTaskConfig(Map.of("correctAnswer", "A"));
         return n;
+    }
+
+    private static MapNode nodeWithTask(Long id, String type, String taskType,
+                                         Map<String, Object> taskConfig, Integer points, Integer difficulty) {
+        MapNode n = new MapNode();
+        n.setNodeId(id);
+        n.setNodeType(type);
+        n.setTaskType(taskType);
+        n.setTaskConfig(taskConfig);
+        n.setPoints(points);
+        n.setDifficulty(difficulty);
+        n.setPenaltyConfig(Map.of("type", "retry"));
+        return n;
+    }
+
+    private void mockSuccessfulSubmit(SessionParticipant participant, GameplayState state,
+                                      MapNode currentNode, MapNode nextNode) {
+        when(attemptRepository.existsByRequestId(any())).thenReturn(false);
+        when(participantRepository.findByGuestToken(GUEST_TOKEN)).thenReturn(Optional.of(participant));
+        when(stateRepository.findByParticipantId(PARTICIPANT_ID)).thenReturn(Optional.of(state));
+        when(nodeRepository.findById(START_NODE_ID)).thenReturn(Optional.of(currentNode));
+        when(sessionRepository.findById(SESSION_ID)).thenReturn(
+                java.util.Optional.of(session(SESSION_ID, MAP_ID, "teacher-1")));
+        when(edgeRepository.findByFromNodeId(START_NODE_ID)).thenReturn(List.of(
+                edge(1L, START_NODE_ID, nextNode.getNodeId(), false)
+        ));
+        when(nodeRepository.findById(nextNode.getNodeId())).thenReturn(Optional.of(nextNode));
+        when(attemptRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(stateRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        when(participantRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
+        doNothing().when(valueOperations).set(anyString(), anyString(), anyLong(), any(TimeUnit.class));
     }
 
     private static MapEdge edge(Long id, Long from, Long to, Boolean blockable) {

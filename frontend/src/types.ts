@@ -6,6 +6,8 @@ export interface User {
 
 export interface MapNodeDto {
   id: number;
+  number?: number;
+  title?: string;
   nodeType: string;
   taskType?: string;
   taskConfig?: Record<string, unknown>;
@@ -67,6 +69,23 @@ export interface GameplayStateDto {
   question?: string;
   options?: string[];
   appliedPenalty?: string | null;
+  awaitingRouteChoice?: boolean;
+  sessionStatus?: string;
+  routeOptions?: MapNodeInfo[];
+  mapNodes?: MapNodeInfo[];
+  mapEdges?: MapEdgeInfo[];
+}
+
+export interface MapNodeInfo {
+  nodeId: number;
+  number?: number;
+  nodeType: string;
+  title: string;
+}
+
+export interface MapEdgeInfo {
+  fromNodeId: number;
+  toNodeId: number;
 }
 
 export interface RatingEntry {

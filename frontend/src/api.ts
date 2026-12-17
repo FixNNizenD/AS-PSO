@@ -50,6 +50,12 @@ export const api = {
   mapGet: (mapId: number) =>
     request(`${API_BASE}/api/maps/${mapId}`),
 
+  mapUpdate: (mapId: number, title: string) =>
+    request(`${API_BASE}/api/maps/${mapId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ title }),
+    }),
+
   mapAddNode: (mapId: number, body: any) =>
     request(`${API_BASE}/api/maps/${mapId}/nodes`, {
       method: 'POST',
@@ -62,6 +68,18 @@ export const api = {
       body: JSON.stringify(body),
     }),
 
+  mapUpdateNode: (mapId: number, nodeId: number, body: any) =>
+    request(`${API_BASE}/api/maps/${mapId}/nodes/${nodeId}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+
+  mapUpdateEdge: (mapId: number, edgeId: number, body: any) =>
+    request(`${API_BASE}/api/maps/${mapId}/edges/${edgeId}`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+
   mapDeleteNode: (mapId: number, nodeId: number) =>
     request(`${API_BASE}/api/maps/${mapId}/nodes/${nodeId}`, {
       method: 'DELETE',
@@ -69,6 +87,11 @@ export const api = {
 
   mapDeleteEdge: (mapId: number, edgeId: number) =>
     request(`${API_BASE}/api/maps/${mapId}/edges/${edgeId}`, {
+      method: 'DELETE',
+    }),
+
+  mapDelete: (mapId: number) =>
+    request(`${API_BASE}/api/maps/${mapId}`, {
       method: 'DELETE',
     }),
 
@@ -104,6 +127,11 @@ export const api = {
       method: 'POST',
     }),
 
+  sessionDelete: (sessionId: number) =>
+    request(`${API_BASE}/api/sessions/${sessionId}`, {
+      method: 'DELETE',
+    }),
+
   sessionJoin: (roomCode: string, displayName: string) =>
     request(`${API_BASE}/api/sessions/participants/join`, {
       method: 'POST',
@@ -127,6 +155,13 @@ export const api = {
       method: 'POST',
       headers: { 'X-Guest-Token': guestToken },
       body: JSON.stringify({ requestId, nodeId, answer }),
+    }),
+
+  gameplayChooseRoute: (guestToken: string, nodeId: number) =>
+    request(`${API_BASE}/api/gameplay/choose-route`, {
+      method: 'POST',
+      headers: { 'X-Guest-Token': guestToken },
+      body: JSON.stringify({ nodeId }),
     }),
 
   gameplayState: (guestToken: string) =>

@@ -83,6 +83,26 @@ public class MapController {
         return ResponseEntity.ok(BaseResponse.ok(mapService.addEdge(mapId, user.getUserId(), request)));
     }
 
+    @PutMapping("/{mapId}/nodes/{nodeId}")
+    public ResponseEntity<BaseResponse<RouteMapDto>> updateNode(@AuthenticationPrincipal UserDetails userDetails,
+                                                                @PathVariable Long mapId,
+                                                                @PathVariable Long nodeId,
+                                                                @RequestBody UpdateNodeRequest request) {
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        return ResponseEntity.ok(BaseResponse.ok(mapService.updateNode(mapId, user.getUserId(), nodeId, request)));
+    }
+
+    @PutMapping("/{mapId}/edges/{edgeId}")
+    public ResponseEntity<BaseResponse<RouteMapDto>> updateEdge(@AuthenticationPrincipal UserDetails userDetails,
+                                                                @PathVariable Long mapId,
+                                                                @PathVariable Long edgeId,
+                                                                @RequestBody UpdateEdgeRequest request) {
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        return ResponseEntity.ok(BaseResponse.ok(mapService.updateEdge(mapId, user.getUserId(), edgeId, request)));
+    }
+
     @DeleteMapping("/{mapId}/nodes/{nodeId}")
     public ResponseEntity<BaseResponse<Void>> deleteNode(@AuthenticationPrincipal UserDetails userDetails,
                                                          @PathVariable Long mapId,

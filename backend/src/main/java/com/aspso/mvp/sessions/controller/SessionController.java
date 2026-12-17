@@ -74,6 +74,15 @@ public class SessionController {
         return ResponseEntity.ok(BaseResponse.ok(null));
     }
 
+    @DeleteMapping("/{sessionId}")
+    public ResponseEntity<BaseResponse<Void>> deleteSession(@AuthenticationPrincipal UserDetails userDetails,
+                                                            @PathVariable Long sessionId) {
+        User user = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new IllegalArgumentException("User not found"));
+        sessionService.deleteSession(sessionId, user.getUserId());
+        return ResponseEntity.ok(BaseResponse.ok(null));
+    }
+
     @PostMapping("/{sessionId}/open")
     public ResponseEntity<BaseResponse<Void>> openRoom(@AuthenticationPrincipal UserDetails userDetails,
                                                        @PathVariable Long sessionId) {

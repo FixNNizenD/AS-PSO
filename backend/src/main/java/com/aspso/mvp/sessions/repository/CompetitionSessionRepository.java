@@ -12,4 +12,5 @@ public interface CompetitionSessionRepository extends JpaRepository<CompetitionS
     List<CompetitionSession> findByTeacherId(Long teacherId);
     Optional<CompetitionSession> findByRoomCode(String roomCode);
     boolean existsByRoomCode(String roomCode);
+    boolean existsByMapId(Long mapId);
 }

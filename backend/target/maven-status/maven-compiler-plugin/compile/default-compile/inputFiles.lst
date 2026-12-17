@@ -4,15 +4,18 @@
 /build/src/main/java/com/aspso/mvp/sessions/entity/SessionParticipant.java
 /build/src/main/java/com/aspso/mvp/realtime/service/RealtimeService.java
 /build/src/main/java/com/aspso/mvp/maps/repository/MapNodeRepository.java
+/build/src/main/java/com/aspso/mvp/maps/dto/UpdateNodeRequest.java
 /build/src/main/java/com/aspso/mvp/sessions/controller/SessionController.java
 /build/src/main/java/com/aspso/mvp/gameplay/dto/GameplayDto.java
 /build/src/main/java/com/aspso/mvp/gameplay/repository/GameplayStateRepository.java
 /build/src/main/java/com/aspso/mvp/sessions/dto/CreateSessionRequest.java
 /build/src/main/java/com/aspso/mvp/common/security/JwtAuthFilter.java
 /build/src/main/java/com/aspso/mvp/rating/dto/RatingExplanation.java
+/build/src/main/java/com/aspso/mvp/gameplay/dto/MapNodeInfo.java
 /build/src/main/java/com/aspso/mvp/graph/dto/GraphValidationResult.java
 /build/src/main/java/com/aspso/mvp/auth/repository/UserRepository.java
 /build/src/main/java/com/aspso/mvp/graph/dto/NodeDto.java
+/build/src/main/java/com/aspso/mvp/gameplay/dto/MapEdgeInfo.java
 /build/src/main/java/com/aspso/mvp/common/entity/Auditable.java
 /build/src/main/java/com/aspso/mvp/maps/repository/RouteMapRepository.java
 /build/src/main/java/com/aspso/mvp/maps/controller/MapController.java
@@ -32,6 +35,7 @@
 /build/src/main/java/com/aspso/mvp/gameplay/service/GameplayService.java
 /build/src/main/java/com/aspso/mvp/realtime/controller/RealtimeController.java
 /build/src/main/java/com/aspso/mvp/gameplay/dto/AnswerSubmitRequest.java
+/build/src/main/java/com/aspso/mvp/gameplay/dto/ChooseRouteRequest.java
 /build/src/main/java/com/aspso/mvp/maps/service/MapService.java
 /build/src/main/java/com/aspso/mvp/common/exception/GlobalExceptionHandler.java
 /build/src/main/java/com/aspso/mvp/gameplay/controller/GameplayController.java
@@ -46,6 +50,7 @@
 /build/src/main/java/com/aspso/mvp/auth/service/JwtService.java
 /build/src/main/java/com/aspso/mvp/maps/entity/RouteMap.java
 /build/src/main/java/com/aspso/mvp/graph/dto/EdgeDto.java
+/build/src/main/java/com/aspso/mvp/maps/dto/UpdateEdgeRequest.java
 /build/src/main/java/com/aspso/mvp/sessions/service/SessionService.java
 /build/src/main/java/com/aspso/mvp/AspsoMvpApplication.java
 /build/src/main/java/com/aspso/mvp/maps/repository/MapEdgeRepository.java

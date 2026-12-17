@@ -54,6 +54,9 @@ public class GameplayState extends Auditable {
     @Column(name = "finished_at")
     private Instant finishedAt;
 
+    @Column(name = "awaiting_route_choice", nullable = false)
+    private Boolean awaitingRouteChoice = false;
+
     public GameplayState() {}
 
     public GameplayState(Long participantId, Long sessionId, Long startNodeId) {
@@ -89,4 +92,6 @@ public class GameplayState extends Auditable {
     public void setFinished(Boolean finished) { this.finished = finished; }
     public Instant getFinishedAt() { return finishedAt; }
     public void setFinishedAt(Instant finishedAt) { this.finishedAt = finishedAt; }
+    public Boolean getAwaitingRouteChoice() { return awaitingRouteChoice; }
+    public void setAwaitingRouteChoice(Boolean awaitingRouteChoice) { this.awaitingRouteChoice = awaitingRouteChoice; }
 }

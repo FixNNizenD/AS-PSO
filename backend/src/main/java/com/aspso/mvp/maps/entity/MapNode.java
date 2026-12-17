@@ -23,6 +23,9 @@ public class MapNode extends Auditable {
     @Column(name = "node_type", nullable = false, length = 32)
     private String nodeType;
 
+    @Column(name = "title", length = 255)
+    private String title;
+
     @Column(name = "task_type", length = 32)
     private String taskType;
 
@@ -42,9 +45,10 @@ public class MapNode extends Auditable {
 
     public MapNode() {}
 
-    public MapNode(RouteMap map, String nodeType, String taskType, Map<String, Object> taskConfig,
+    public MapNode(RouteMap map, String title, String nodeType, String taskType, Map<String, Object> taskConfig,
                    Integer difficulty, Integer points, Map<String, Object> penaltyConfig) {
         this.map = map;
+        this.title = title;
         this.nodeType = nodeType;
         this.taskType = taskType;
         this.taskConfig = taskConfig;
@@ -53,12 +57,19 @@ public class MapNode extends Auditable {
         this.penaltyConfig = penaltyConfig;
     }
 
+    public MapNode(RouteMap map, String nodeType, String taskType, Map<String, Object> taskConfig,
+                   Integer difficulty, Integer points, Map<String, Object> penaltyConfig) {
+        this(map, null, nodeType, taskType, taskConfig, difficulty, points, penaltyConfig);
+    }
+
     public RouteMap getMap() { return map; }
     public void setMap(RouteMap map) { this.map = map; }
     public Long getNodeId() { return nodeId; }
     public void setNodeId(Long nodeId) { this.nodeId = nodeId; }
     public String getNodeType() { return nodeType; }
     public void setNodeType(String nodeType) { this.nodeType = nodeType; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
     public String getTaskType() { return taskType; }
     public void setTaskType(String taskType) { this.taskType = taskType; }
     public Map<String, Object> getTaskConfig() { return taskConfig; }
