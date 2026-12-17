@@ -43,7 +43,8 @@ public class SessionService {
         }
 
         CompetitionSession session = new CompetitionSession(
-                request.mapId(), teacherId, roomCode, request.durationSec(), request.weightsConfig()
+                request.mapId(), teacherId, roomCode, request.durationSec(),
+                request.weightsConfig() != null ? request.weightsConfig() : Map.of("w_p", 0.50, "w_v", 0.30, "w_a", 0.00, "w_l", 0.20)
         );
         session = sessionRepository.save(session);
         return toDto(session);
@@ -95,6 +96,23 @@ public class SessionService {
         session.setStatus("CANCELLED");
         session.setEndedAt(Instant.now());
         sessionRepository.save(session);
+    }
+
+    @Transactional
+    public void deleteSession(Long sessionId, Long teacherId) {
+        CompetitionSession session = sessionRepository.findById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException("Session not found"));
+        if (!session.getTeacherId().equals(teacherId)) {
+            throw new IllegalArgumentException("Access denied");
+        }
+        // Удалять можно только завершённые соревнования, чтобы не терять
+        // активную игровую историю участников.
+        if (!"FINISHED".equals(session.getStatus()) && !"CANCELLED".equals(session.getStatus())) {
+            throw new IllegalStateException("Session can be deleted only from status FINISHED or CANCELLED, current: " + session.getStatus());
+        }
+        // Удаляем участников сессии явно (FK без ON DELETE CASCADE), а затем саму сессию.
+        participantRepository.deleteBySessionId(sessionId);
+        sessionRepository.delete(session);
     }
 
     @Transactional

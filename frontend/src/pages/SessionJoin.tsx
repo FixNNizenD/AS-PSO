@@ -17,7 +17,11 @@ export default function SessionJoin() {
     setLoading(true);
     try {
       const res = await api.sessionJoin(roomCode, displayName);
-      localStorage.setItem('aspso_guest_token', (res.data as any).guestToken);
+      // sessionStorage is isolated per tab/window, so several guest participants
+      // can be tested in the same browser profile without overwriting each other.
+      // localStorage would be shared by all tabs and effectively merge their identities.
+      sessionStorage.setItem('aspso_guest_token', (res.data as any).guestToken);
+      localStorage.removeItem('aspso_guest_token');
       setSession((res.data as any).roomCode, (res.data as any).guestToken, (res.data as any).participantId);
       navigate('/gameplay');
     } catch (err: any) {

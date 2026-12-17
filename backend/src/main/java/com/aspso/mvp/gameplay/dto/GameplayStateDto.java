@@ -15,5 +15,10 @@ public record GameplayStateDto(
         String taskType,
         String question,
         List<String> options,
-        String appliedPenalty
+        String appliedPenalty,
+        Boolean awaitingRouteChoice,
+        String sessionStatus,
+        List<MapNodeInfo> routeOptions,
+        List<MapNodeInfo> mapNodes,
+        List<MapEdgeInfo> mapEdges
 ) {}
